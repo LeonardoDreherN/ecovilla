@@ -158,89 +158,13 @@ function desenharLotes() {
   }).join('');
 }
 
-/* ------------------------------------------ implantacao: mapa clicavel
-   Posicao de cada lote sobre assets/lotes/mapa-aereo.jpg, em porcentagem
-   da largura e da altura da imagem.
-
-   Os valores vieram dos proprios marcadores vermelhos do arquivo
-   original (1600 x 738 px), medidos no centro de cada numero. Como sao
-   porcentagens, valem em qualquer tamanho de tela.
-
-   ATENCAO: se o mapa for substituido por outra versao da foto aerea,
-   estas medidas precisam ser refeitas. */
-const POSICOES_MAPA = {
-   // 1 e 2 trocados em relacao ao que estava impresso na foto aerea:
-   // o lote 1 e o de cima, perto do lago, e o 2 o de baixo.
-   1: [66.53, 27.64],  2: [45.00, 83.06],  3: [47.91, 64.84],
-   4: [45.44, 50.95],  5: [48.53, 29.61],  6: [57.12, 12.53],
-   7: [85.31, 56.78],  8: [86.72, 47.02],  9: [86.38, 35.30],
-  10: [83.69, 27.64], 11: [62.16, 73.24], 12: [68.12, 72.70],
-  13: [72.19, 69.85], 14: [63.03, 84.35], 15: [69.78, 82.99],
-  16: [74.75, 80.22], 17: [77.19, 77.57], 18: [79.41, 83.47]
-};
-
-/* Desenhado junto com os cartoes, e nao antes: assim o mapa mostra a lista
-   que o painel devolveu. Lote retirado la nao ganha pino, e o reservado ou
-   vendido chega ao mapa com o mesmo status do cartao, para os dois nunca
-   se contradizerem.
-
-   O mesmo mapa aparece na pagina inicial, que nao tem a ficha. La o pino
-   vira link e leva para lotes.html ja com aquele lote aberto; onde a ficha
-   existe, ele e botao e abre a ficha ali mesmo. */
-/* A mesma foto aerea existe em duas versoes: a larga e a mesma girada 90
-   graus no sentido anti-horario, para caber em pe na tela do celular.
-
-   Por ser a mesma foto, as posicoes do retrato saem das da versao larga
-   por rotacao, em vez de uma segunda tabela medida a mao. Assim um ajuste
-   feito la em cima vale nas duas de uma vez, e elas nunca se desencontram.
-
-   Girando no sentido anti-horario, a borda direita vira o topo: o que era
-   a distancia ate a esquerda passa a ser a distancia ate o topo, e o que
-   era a distancia ate o topo passa a ser a distancia ate a direita.
-   Conferido contra a deteccao dos numeros na foto girada: erro de 1,7 px
-   no pior caso, para numeros impressos de 6 a 14 px. */
-const girarParaRetrato = ([px, py]) => [py, 100 - px];
-
-// Precisa casar com o <source media> no HTML e com o @media do styles.css.
-const RETRATO = matchMedia('(max-width: 640px)');
-const posicaoDoLote = id => {
-  const p = POSICOES_MAPA[id];
-  if (!p) return null;
-  return RETRATO.matches ? girarParaRetrato(p) : p;
-};
-
-const mapaPinos = document.querySelector('#lotMapPins');
+/* Chegando por "lotes.html?lote=3", a ficha daquele lote abre sozinha,
+   depois que a lista termina de carregar. */
 const temFicha = Boolean(document.querySelector('#lotModal'));
-function desenharMapa() {
-  if (!mapaPinos) return;
-  mapaPinos.innerHTML = lotes.map(l => {
-    const posicao = posicaoDoLote(l.id);
-    if (!posicao) return '';
-    const indisponivel = Boolean(l.status && l.status !== 'disponivel');
-    const rotulo = indisponivel ? `${l.title} — ${l.statusLabel}` : `Ver o ${l.title}`;
-    const comum = `class="lot-pin-map"`
-      + (indisponivel ? ' data-indisponivel' : '')
-      + ` style="left:${posicao[0]}%;top:${posicao[1]}%"`
-      + ` aria-label="${esc(rotulo)}"`;
-    const miolo = `<span>${esc(l.id)}</span>`;
-    return temFicha
-      ? `<button type="button" data-lot="${l.id}" ${comum}>${miolo}</button>`
-      : `<a href="lotes.html?lote=${l.id}" ${comum}>${miolo}</a>`;
-  }).join('');
-}
-
-/* Virar o celular de lado troca a foto pela versao larga: os pinos
-   precisam ser recolocados, senao ficam nas coordenadas da outra. */
-RETRATO.addEventListener('change', desenharMapa);
-
-/* Chegando por "lotes.html?lote=3" - o caminho dos pinos da pagina inicial -
-   a ficha daquele lote abre sozinha, depois que a lista termina de carregar. */
 const loteDaRota = Number(new URLSearchParams(location.search).get('lote'));
 
-/* A pagina inicial tem o mapa mas nao a lista de cartoes, e mesmo assim
-   precisa dos lotes: e o painel que diz quais existem e quais ja sairam. */
-if (cards || mapaPinos) {
-  if (cards) cards.setAttribute('aria-busy', 'true');
+if (cards) {
+  cards.setAttribute('aria-busy', 'true');
   const limite = new AbortController();
   const timer = setTimeout(() => limite.abort(), 8000);
   fetch(`${SITE.api}/eco-lots`, { signal: limite.signal })
@@ -249,9 +173,8 @@ if (cards || mapaPinos) {
     .catch(() => { /* painel fora do ar: segue com a lista de reserva */ })
     .finally(() => {
       clearTimeout(timer);
-      if (cards) cards.removeAttribute('aria-busy');
+      cards.removeAttribute('aria-busy');
       desenharLotes();
-      desenharMapa();
       if (loteDaRota > 0 && temFicha) openLot(loteDaRota);
     });
 }

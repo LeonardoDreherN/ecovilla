@@ -548,83 +548,9 @@ h3,.pillars h3,.lot-card h3,.value-grid h3,.lot-help h3,.lifestyle-card h3,
 .lot-status{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
 .lot-status-reservado{background:#fbf0de;color:#8a5a1c}
 .lot-status-vendido{background:#f3e4e1;color:#8b2f22}
-/* ===================== IMPLANTACAO: MAPA AEREO CLICAVEL ==============   A foto aerea substitui a imagem estatica que havia aqui. Sobre ela os
-   18 lotes ganham um pino proprio, gerado pelo script.js a partir de
-   POSICOES_MAPA. Clicar no pino abre a mesma ficha dos cartoes.
 
-   Duas decisoes sustentam o resto das regras:
-
-   1. Os pinos sao posicionados em porcentagem, entao a moldura precisa
-      envolver a imagem exatamente. Dai o aspect-ratio fixo (o mesmo da
-      foto) em vez de altura automatica: alem de casar a moldura com a
-      imagem, reserva o espaco antes do download e evita o salto de
-      layout quando ela chega.
-
-   2. Os pinos tambem precisam encolher junto com a imagem. Medidas em
-      vw olhariam para a janela, nao para a moldura, e desandariam
-      dentro do container de 1180px. Por isso container-type:inline-size
-      e tamanhos em cqw, que leem a largura da propria moldura.
-   ========================================================================== */
-
-/* min-width:0 porque na pagina inicial o mapa e item de uma grade, e item
-   de grade nao encolhe abaixo do proprio conteudo por padrao: sem isto a
-   largura minima da moldura vaza e empurra a pagina inteira na horizontal. */
-.lot-aerial{margin:0;min-width:0}
-.lot-aerial-scroll{min-width:0}
-.lot-aerial-frame{position:relative;aspect-ratio:1600/738;container-type:inline-size;
-  background:var(--green3);box-shadow:var(--shadow)}
-/* O <picture> entrou para trocar a foto no celular. Ele e so um involucro
-   de escolha, nao de layout: display:contents o tira do caminho para a
-   imagem continuar preenchendo a moldura como antes. */
-.lot-aerial-frame picture{display:contents}
-.lot-aerial-frame img{display:block;width:100%;height:100%;object-fit:cover}
-.lot-aerial-pins{position:absolute;inset:0}
-
-/* O pino cobre o numero vermelho impresso na foto, que e pequeno demais e
-   se perde sobre a mata. O circulo claro devolve o contraste e, ao mesmo
-   tempo, avisa que aquilo ali e clicavel. */
-.lot-pin-map{position:absolute;transform:translate(-50%,-50%);
-  width:clamp(26px,2.5cqw,31px);height:clamp(26px,2.5cqw,31px);
-  display:grid;place-items:center;padding:0;cursor:pointer;
-  border:1px solid rgba(255,255,255,.92);border-radius:50%;
-  background:var(--orange);color:var(--green);
-  font-family:var(--sans);font-size:clamp(11px,1.05cqw,13px);font-weight:700;
-  line-height:1;letter-spacing:0;
-  box-shadow:0 0 0 2px rgba(8,22,20,.22),0 3px 12px rgba(5,18,16,.5);
-  transition:transform .2s,background .2s,box-shadow .2s}
-.lot-pin-map>span{display:block;transform:translateY(.5px)}
-
-/* Ao destacar um pino ele cresce; o z-index evita que um vizinho proximo
-   (os lotes 16 e 17 quase se tocam) fique por cima do que esta em foco. */
-.lot-pin-map:hover,.lot-pin-map:focus-visible{z-index:3;background:#fff;
-  transform:translate(-50%,-50%) scale(1.22);
-  box-shadow:0 0 0 2px rgba(8,22,20,.3),0 6px 18px rgba(5,18,16,.55)}
-.lot-pin-map:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-
-/* Lote reservado ou vendido: o cartao ja recebe um selo, entao o pino
-   recua para um tom neutro em vez de seguir com a cor de chamada. Continua
-   clicavel, porque a ficha ainda interessa a quem esta olhando. */
-.lot-pin-map[data-indisponivel]{background:#e8e6e0;color:#6c7370;
-  box-shadow:0 0 0 2px rgba(8,22,20,.18),0 3px 10px rgba(5,18,16,.4)}
-.lot-pin-map[data-indisponivel]:hover,
-.lot-pin-map[data-indisponivel]:focus-visible{background:#fff;color:var(--green)}
-
-/* Legenda da imagem */
-.lot-aerial-note{margin:16px 2px 0;font-family:var(--sans);font-size:12px;
-  line-height:1.6;color:var(--muted)}
-.lot-aerial-hint{display:none}
-
-/* Telas estreitas: reduzida a 360px de largura, a foto deixaria os pinos
-   dos lotes 11 a 18 empilhados uns sobre os outros. Em vez de encolher
-   tudo, a moldura mantem uma largura minima e o mapa passa a correr na
-   horizontal, com os alvos ainda tocaveis. */
-@media(max-width:1080px){
-  .lot-aerial-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
-  .lot-aerial-frame{min-width:1040px}
-  .lot-aerial-hint{display:block;margin-bottom:4px;color:var(--green);font-weight:500}
-  .lot-aerial-scroll::-webkit-scrollbar{height:6px}
-  .lot-aerial-scroll::-webkit-scrollbar-thumb{background:var(--line)}
-}
+/* Sem o mapa, o titulo das fichas abre a secao: dispensa o respiro de cima. */
+.lots-section>.lot-list-heading:first-child{margin-top:0}
 
 /* ------------------------------------------- sugestoes de construcao
    As imagens chegaram em dois formatos. As dos lotes 01 e 02 sao
@@ -638,27 +564,6 @@ h3,.pillars h3,.lot-card h3,.value-grid h3,.lot-help h3,.lifestyle-card h3,
   background:radial-gradient(115% 95% at 50% 97%,var(--green2) 0%,var(--green3) 72%)}
 @media(max-width:860px){
   .modal-media img[data-recorte]{padding:16px 16px 34px}
-}
-
-/* ------------------------------------------- celular: a foto aerea em pe
-   Na largura de um telefone a foto deitada so funcionava rolando de lado.
-   Existe agora a mesma foto girada 90 graus, que cabe inteira na tela em
-   pe, e com ela a rolagem lateral deixa de ser necessaria.
-
-   A moldura troca de proporcao junto com a imagem (o <source> no HTML usa
-   exatamente este mesmo limite de 640px, e o script.js tambem, para os
-   tres nunca discordarem sobre qual foto esta no ar).
-
-   Os pinos encolhem porque em pe a foto aparece menor: medido, o par mais
-   proximo (lotes 16 e 17) fica a 20,7 px numa moldura de 350 px, entao o
-   pino precisa ficar abaixo disso para os dois nao se encostarem. */
-@media(max-width:640px){
-  .lot-aerial-frame{aspect-ratio:738/1600;min-width:0}
-  .lot-aerial-scroll{overflow-x:visible}
-  .lot-aerial-hint{display:none}
-  .lot-pin-map{width:clamp(17px,5.3cqw,30px);height:clamp(17px,5.3cqw,30px);
-    font-size:clamp(8.5px,2.4cqw,13px);
-    box-shadow:0 0 0 1px rgba(8,22,20,.22),0 2px 7px rgba(5,18,16,.5)}
 }
 
 /* ===================== LAZER E BEM-ESTAR: CARTOES COM ICONE ============
